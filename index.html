@@ -443,16 +443,9 @@
       </div>
 
       <!-- Stato Connesso con Google -->
-      <div id="cloud-connected-banner" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 space-y-2">
+      <div id="cloud-connected-banner" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 space-y-1.5">
         <p class="font-bold text-sm">✓ Sincronizzato con il tuo Account Google</p>
         <p id="display-user-email" class="font-medium opacity-90"></p>
-        <div class="pt-1 border-t border-emerald-500/20">
-          <p class="text-[11px] opacity-80">Il tuo ID Univoco (UID) per le regole Firestore:</p>
-          <div class="flex items-center gap-2 mt-1">
-            <code id="display-user-uid" class="flex-1 p-1.5 rounded-lg bg-black/10 dark:bg-black/40 font-mono text-[11px] select-all truncate"></code>
-            <button id="btn-copy-uid" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Copia UID</button>
-          </div>
-        </div>
       </div>
 
       <!-- Pulsante Rapido Accedi con Google -->
@@ -972,7 +965,6 @@
         const text = document.getElementById('cloud-status-text');
         const banner = document.getElementById('cloud-connected-banner');
         const emailSpan = document.getElementById('display-user-email');
-        const uidCode = document.getElementById('display-user-uid');
         const loginSection = document.getElementById('google-login-section');
         const disconnectBtn = document.getElementById('btn-disconnect-cloud');
 
@@ -981,7 +973,6 @@
           text.textContent = 'Google Sync';
           banner.classList.remove('hidden');
           emailSpan.textContent = user.email || 'Account Google connesso';
-          uidCode.textContent = user.uid;
           loginSection.classList.add('hidden');
           disconnectBtn.classList.remove('hidden');
         } else if (status === 'connecting') {
@@ -993,7 +984,6 @@
           if (user) {
             banner.classList.remove('hidden');
             emailSpan.textContent = user.email || '';
-            uidCode.textContent = user.uid;
             loginSection.classList.add('hidden');
             disconnectBtn.classList.remove('hidden');
           }
@@ -1401,18 +1391,6 @@
 
         document.getElementById('btn-google-signin').addEventListener('click', () => {
           StorageAdapter.loginWithGoogle();
-        });
-
-        document.getElementById('btn-copy-uid').addEventListener('click', () => {
-          const uidText = document.getElementById('display-user-uid').textContent;
-          if (!uidText) return;
-          const tempInput = document.createElement('input');
-          tempInput.value = uidText;
-          document.body.appendChild(tempInput);
-          tempInput.select();
-          document.execCommand('copy');
-          document.body.removeChild(tempInput);
-          this.showToast('UID copiato negli appunti!');
         });
 
         document.getElementById('btn-disconnect-cloud').addEventListener('click', async () => {
