@@ -79,7 +79,7 @@
         <button id="btn-open-cloud" type="button" aria-label="Sincronizzazione Cloud"
           class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-zinc-200/80 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-300/60 dark:border-zinc-800 hover:bg-zinc-300/70 dark:hover:bg-zinc-800 active:scale-95 transition flex items-center gap-1.5">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
-          <span id="cloud-status-text">Locale</span>
+          <span id="cloud-status-text">Accedi</span>
         </button>
 
         <!-- Pulsante Configurazione Ciclo -->
@@ -286,32 +286,26 @@
     </section>
 
     <!-- ===================================================================
-         4. BACKUP, ESPORTAZIONE E PERSONALIZZAZIONE DATI
+         4. BACKUP, ESPORTAZIONE E IMPORTAZIONE DATI
          =================================================================== -->
     <section class="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-zinc-200/90 dark:border-zinc-800 space-y-3">
-      <h2 class="text-sm font-bold text-zinc-800 dark:text-zinc-200">Portabilità e Backup Dati</h2>
+      <h2 class="text-sm font-bold text-zinc-800 dark:text-zinc-200">Backup ed Esportazione Dati</h2>
       <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-        I dati si salvano automaticamente su questo telefono. Se vuoi trasferire l'intera app su un altro cellulare portando con te tutte le spese già incluse nel file, scarica la copia aggiornata qui sotto.
+        I tuoi dati si sincronizzano automaticamente sul tuo account Google. Usa questi pulsanti per scaricare una copia di sicurezza o ripristinare un backup precedente.
       </p>
-
-      <!-- Pulsante principale per scaricare il file HTML con i dati incorporati -->
-      <button id="btn-export-self-html" type="button"
-        class="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 shadow-sm transition flex items-center justify-center gap-2">
-        💾 Salva App + Dati in un unico file (.html)
-      </button>
 
       <div class="grid grid-cols-3 gap-2 pt-1">
         <button id="btn-export-json" type="button"
-          class="py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center">
+          class="py-3 px-2 rounded-2xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 transition text-center shadow-sm">
           ⬇ Esporta JSON
         </button>
         <label for="input-import-json"
-          class="cursor-pointer py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center flex items-center justify-center">
+          class="cursor-pointer py-3 px-2 rounded-2xl text-xs font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center flex items-center justify-center">
           ⬆ Importa JSON
-          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+          <input id="input-import-json" type="file" accept=".json,application/json,text/plain" class="hidden">
         </label>
         <button id="btn-export-csv" type="button"
-          class="py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center">
+          class="py-3 px-2 rounded-2xl text-xs font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center">
           📊 Esporta CSV
         </button>
       </div>
@@ -319,18 +313,21 @@
 
     <!-- Indicatore versione per verificare subito l'aggiornamento su mobile -->
     <footer class="text-center pb-4">
-      <p class="text-[11px] text-zinc-400 dark:text-zinc-600">Budget Giornaliero • v1.4 Cloud Ready</p>
+      <p class="text-[11px] text-zinc-400 dark:text-zinc-600">Budget Giornaliero • v2.0 Google Sync</p>
     </footer>
 
   </main>
 
   <!-- =====================================================================
-       5. MODALE CONFIGURAZIONE CICLO BUDGET
+       5. MODALE CONFIGURAZIONE CICLO DI BUDGET
        ===================================================================== -->
-  <div id="config-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-4">
+  <div id="config-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold">Imposta Ciclo Budget</h2>
+        <div>
+          <h2 class="text-lg font-bold">Imposta Ciclo Budget</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Definisci importo totale e durata</p>
+        </div>
         <button id="btn-close-config" type="button" aria-label="Chiudi"
           class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
           ✕
@@ -340,7 +337,7 @@
       <form id="config-form" class="space-y-4">
         <div>
           <label for="cfg-initial-budget" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-            Importo Iniziale (€) *
+            Budget Totale del Ciclo (€) *
           </label>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-lg">€</span>
@@ -349,7 +346,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="cfg-start-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
               Data Inizio *
@@ -366,77 +363,78 @@
           </div>
         </div>
 
-        <!-- Scorciatoie rapide durata ciclo -->
-        <div class="flex flex-wrap gap-1.5" id="preset-buttons-group">
-          <button type="button" id="preset-end-month"
+        <!-- Scorciatoie rapide periodo -->
+        <div class="flex flex-wrap gap-1.5">
+          <button id="preset-end-month" type="button"
             class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
-            Fino a fine mese
+            Fine mese corrente
           </button>
-          <button type="button" id="preset-next-month"
+          <button id="preset-next-month" type="button"
             class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
-            1 Mese esatto
+            +1 Mese esatto
           </button>
-          <button type="button" id="preset-30-days"
+          <button id="preset-30-days" type="button"
             class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
             30 Giorni
           </button>
         </div>
 
-        <!-- Anteprima calcolo quota giornaliera -->
-        <div class="p-3.5 rounded-2xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <!-- Anteprima Quota Giornaliera -->
+        <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
           <div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Durata ciclo</p>
-            <p id="cfg-preview-days" class="text-sm font-bold text-zinc-900 dark:text-zinc-100">30 giorni</p>
+            <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Durata ciclo</p>
+            <p id="cfg-preview-days" class="text-sm font-bold">0 giorni</p>
           </div>
           <div class="text-right">
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Quota giornaliera iniziale</p>
-            <p id="cfg-preview-daily" class="text-base font-extrabold text-zinc-900 dark:text-white">€ 16,67</p>
+            <p class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Quota base</p>
+            <p id="cfg-preview-daily" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">€ 0,00/giorno</p>
           </div>
         </div>
 
-        <!-- Opzione azzeramento spese -->
-        <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
-          <input id="cfg-reset-expenses" type="checkbox" class="w-4 h-4 rounded text-zinc-900 focus:ring-zinc-500">
-          <span class="text-xs text-zinc-600 dark:text-zinc-400">Azzera anche le spese registrate finora</span>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-rose-500/5 border border-rose-500/20 cursor-pointer">
+          <input id="cfg-reset-expenses" type="checkbox" class="w-4 h-4 rounded accent-rose-600">
+          <span class="text-xs font-medium text-rose-700 dark:text-rose-300">
+            Azzera tutte le spese registrate finora
+          </span>
         </label>
 
         <button type="submit"
-          class="w-full py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-bold text-sm shadow-sm transition">
-          Salva Configurazione
+          class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-bold text-sm shadow-sm transition">
+          Salva Ciclo Budget
         </button>
       </form>
     </div>
   </div>
 
   <!-- =====================================================================
-       6. MODALE CONFERMA ELIMINAZIONE (Sostituisce window.confirm)
+       6. MODALE CONFERMA AZIONI (Sostituisce window.confirm)
        ===================================================================== -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-4">
-      <h3 id="confirm-title" class="text-base font-bold">Conferma azione</h3>
-      <p id="confirm-text" class="text-sm text-zinc-600 dark:text-zinc-400">Sei sicuro di voler procedere?</p>
-      <div class="flex gap-2.5 pt-1">
+      <h3 id="confirm-title" class="text-base font-bold">Conferma</h3>
+      <p id="confirm-text" class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="confirm-cancel" type="button"
-          class="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+          class="py-2.5 px-4 rounded-2xl text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
           Annulla
         </button>
         <button id="confirm-ok" type="button"
-          class="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">
-          Elimina
+          class="py-2.5 px-4 rounded-2xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">
+          Conferma
         </button>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       7. MODALE SINCRONIZZAZIONE CLOUD (FIREBASE)
+       7. MODALE SINCRONIZZAZIONE CLOUD (GOOGLE SIGN-IN + FIREBASE)
        ===================================================================== -->
   <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-bold">Sincronizzazione Cloud</h2>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">Collega il tuo database gratuito Firebase</p>
+          <h2 class="text-lg font-bold">Account e Sincronizzazione</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Sincronizzazione blindata tramite Google</p>
         </div>
         <button id="btn-close-cloud" type="button" aria-label="Chiudi"
           class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
@@ -444,84 +442,102 @@
         </button>
       </div>
 
-      <div id="cloud-connected-banner" class="hidden p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 space-y-1">
-        <p class="font-bold">✓ Sincronizzazione attiva in tempo reale</p>
-        <p class="opacity-80">ID Stanza Sync: <span id="display-sync-room" class="font-mono font-bold"></span></p>
+      <!-- Stato Connesso con Google -->
+      <div id="cloud-connected-banner" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 space-y-2">
+        <p class="font-bold text-sm">✓ Sincronizzato con il tuo Account Google</p>
+        <p id="display-user-email" class="font-medium opacity-90"></p>
+        <div class="pt-1 border-t border-emerald-500/20">
+          <p class="text-[11px] opacity-80">Il tuo ID Univoco (UID) per le regole Firestore:</p>
+          <div class="flex items-center gap-2 mt-1">
+            <code id="display-user-uid" class="flex-1 p-1.5 rounded-lg bg-black/10 dark:bg-black/40 font-mono text-[11px] select-all truncate"></code>
+            <button id="btn-copy-uid" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Copia UID</button>
+          </div>
+        </div>
       </div>
 
-      <form id="cloud-form" class="space-y-3">
-        <div>
-          <label for="fb-config-input" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-            1. Incolla qui la configurazione Firebase (firebaseConfig)
-          </label>
-          <textarea id="fb-config-input" rows="5" placeholder='{"apiKey": "AIza...", "authDomain": "...", "projectId": "..."}'
-            class="w-full p-3 text-xs font-mono rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500"></textarea>
-          <p class="text-[11px] text-zinc-500 mt-1">Puoi incollare l'intero blocco copiato dalla console di Firebase.</p>
-        </div>
+      <!-- Pulsante Rapido Accedi con Google -->
+      <div id="google-login-section" class="space-y-3">
+        <button id="btn-google-signin" type="button"
+          class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"/>
+          </svg>
+          Accedi con Google
+        </button>
 
-        <div>
-          <label for="fb-sync-code" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-            2. Codice Personale di Sincronizzazione (es. tuo-nome-2026)
-          </label>
-          <input id="fb-sync-code" type="text" placeholder="es. mario-budget-2026"
-            class="w-full px-3.5 py-2.5 text-sm font-medium rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
-          <p class="text-[11px] text-zinc-500 mt-1">Usa lo stesso codice su telefono e PC per condividere le stesse spese.</p>
-        </div>
+        <!-- Sezione Configurazione Firebase (nascosta se già precompilata nel codice) -->
+        <details id="firebase-config-details" class="rounded-2xl border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50 dark:bg-zinc-950/60">
+          <summary class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
+            Configurazione Progetto Firebase
+          </summary>
+          <form id="cloud-form" class="space-y-2.5 mt-3">
+            <textarea id="fb-config-input" rows="4" placeholder='Incolla qui const firebaseConfig = { ... };'
+              class="w-full p-2.5 text-xs font-mono rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none"></textarea>
+            <button type="submit"
+              class="w-full py-2.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold text-xs">
+              Salva Configurazione Firebase
+            </button>
+          </form>
+        </details>
+      </div>
 
-        <div class="flex gap-2 pt-2">
-          <button id="btn-disconnect-cloud" type="button"
-            class="hidden py-3 px-3 rounded-2xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-            Scollega
-          </button>
-          <button type="submit"
-            class="flex-1 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-bold text-xs shadow-sm transition">
-            Salva e Connetti Cloud
-          </button>
-        </div>
-      </form>
+      <div class="pt-1">
+        <button id="btn-disconnect-cloud" type="button"
+          class="hidden w-full py-3 px-4 rounded-2xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+          Disconnetti Account Google
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       DATI INCORPORATI NEL FILE (Per portabilità tra dispositivi)
-       ===================================================================== -->
-  <script id="embedded-app-data" type="application/json">null</script>
-
-  <!-- =====================================================================
-       LOGICA JAVASCRIPT ES6+ MODULARE E COMMENTATA (Con Firebase SDK v11)
+       LOGICA JAVASCRIPT ES6+ MODULARE E COMMENTATA (Con Google Sign-In)
        ===================================================================== -->
   <script type="module">
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /**
      * =========================================================================
-     * 1. STORAGE ADAPTER (Cloud Firestore + Dati incorporati + localStorage)
+     * CONFIGURAZIONE FIREBASE PRECOMPILATA
+     * Sostituisci i valori qui sotto con il tuo oggetto firebaseConfig copiato da Firebase
+     * =========================================================================
+     */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBLViXVxebEytV0bWdX9GFSunzYyx4WwkQ",
+      authDomain: "mio-budget-ae663.firebaseapp.com",
+      projectId: "mio-budget-ae663",
+      storageBucket: "mio-budget-ae663.firebasestorage.app",
+      messagingSenderId: "897911159479",
+      appId: "1:897911159479:web:a2c972fe56ab7f05b32b32"
+    };
+
+    /**
+     * =========================================================================
+     * 1. STORAGE ADAPTER (Google Auth + Cloud Firestore + localStorage)
      * =========================================================================
      */
     const StorageAdapter = {
       STORAGE_KEY: 'budget_giornaliero_app_v1',
-      CLOUD_CFG_KEY: 'budget_giornaliero_firebase_cfg_v1',
+      CLOUD_CFG_KEY: 'budget_giornaliero_firebase_cfg_v2',
       fbApp: null,
       db: null,
       auth: null,
+      currentUser: null,
       unsubscribeSnapshot: null,
       isCloudConnected: false,
 
-      getEmbeddedState() {
-        try {
-          const el = document.getElementById('embedded-app-data');
-          if (!el || !el.textContent) return null;
-          const parsed = JSON.parse(el.textContent.trim());
-          return parsed && parsed.config ? parsed : null;
-        } catch (err) {
-          console.error('Errore lettura dati incorporati:', err);
-          return null;
-        }
+      hasValidPreconfiguredFirebase() {
+        return DEFAULT_FIREBASE_CONFIG &&
+          DEFAULT_FIREBASE_CONFIG.apiKey &&
+          !DEFAULT_FIREBASE_CONFIG.apiKey.startsWith('INCOLLA_QUI');
       },
 
-      loadCloudConfig() {
+      getEffectiveFirebaseConfig() {
+        if (this.hasValidPreconfiguredFirebase()) {
+          return DEFAULT_FIREBASE_CONFIG;
+        }
         try {
           const raw = localStorage.getItem(this.CLOUD_CFG_KEY);
           return raw ? JSON.parse(raw) : null;
@@ -530,17 +546,12 @@
         }
       },
 
-      saveCloudConfig(cfgObj) {
-        if (!cfgObj) {
-          localStorage.removeItem(this.CLOUD_CFG_KEY);
-        } else {
-          localStorage.setItem(this.CLOUD_CFG_KEY, JSON.stringify(cfgObj));
-        }
+      saveCustomFirebaseConfig(cfgObj) {
+        localStorage.setItem(this.CLOUD_CFG_KEY, JSON.stringify(cfgObj));
       },
 
       parseFirebaseSnippet(rawText) {
         const text = rawText.trim();
-        // Estrae anche se l'utente incolla "const firebaseConfig = { ... };"
         const match = text.match(/\{[\s\S]*\}/);
         if (!match) throw new Error('Configurazione non valida');
         let jsonLike = match[0]
@@ -554,89 +565,109 @@
         return obj;
       },
 
-      async connectCloud(firebaseConfig, syncCode, pushLocalFirst = false) {
+      async initFirebaseEngine() {
+        const cfg = this.getEffectiveFirebaseConfig();
+        if (!cfg) return false;
+
         try {
-          UI.updateCloudIndicator('connecting');
-          if (this.unsubscribeSnapshot) {
-            this.unsubscribeSnapshot();
-            this.unsubscribeSnapshot = null;
-          }
           if (getApps().length > 0) {
             await deleteApp(getApps()[0]);
           }
-
-          this.fbApp = initializeApp(firebaseConfig);
+          this.fbApp = initializeApp(cfg);
           this.auth = getAuth(this.fbApp);
           this.db = getFirestore(this.fbApp);
 
-          await signInAnonymously(this.auth);
-
-          const cleanRoom = syncCode.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
-          const docRef = doc(this.db, 'budget_sync_rooms', cleanRoom);
-
-          if (pushLocalFirst) {
-            await setDoc(docRef, {
-              config: AppState.config,
-              expenses: AppState.expenses,
-              updatedAt: Date.now()
-            }, { merge: true });
-          }
-
-          this.unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
-            this.isCloudConnected = true;
-            UI.updateCloudIndicator('connected', cleanRoom);
-            if (snap.exists()) {
-              const data = snap.data();
-              if (data.config) AppState.config = data.config;
-              if (Array.isArray(data.expenses)) AppState.expenses = data.expenses;
-              localStorage.setItem(this.STORAGE_KEY, JSON.stringify(AppState));
-              UI.renderAll();
+          onAuthStateChanged(this.auth, (user) => {
+            if (user) {
+              this.currentUser = user;
+              this.subscribeToUserDoc(user);
             } else {
-              // Se la stanza sul cloud è vuota, carica i dati locali attuali
-              this.saveState(AppState);
+              this.currentUser = null;
+              this.isCloudConnected = false;
+              if (this.unsubscribeSnapshot) {
+                this.unsubscribeSnapshot();
+                this.unsubscribeSnapshot = null;
+              }
+              UI.updateCloudIndicator('offline');
             }
-          }, (error) => {
-            console.error('Errore sincronizzazione Firestore:', error);
-            this.isCloudConnected = false;
-            UI.updateCloudIndicator('error');
-            UI.showToast('Errore connessione Cloud: verifica le regole di Firestore.');
           });
-
           return true;
         } catch (err) {
-          console.error('Errore inizializzazione Firebase:', err);
-          this.isCloudConnected = false;
+          console.error('Errore init Firebase:', err);
           UI.updateCloudIndicator('error');
-          UI.showToast('Configurazione Firebase non valida.');
           return false;
         }
       },
 
-      async disconnectCloud() {
+      async loginWithGoogle() {
+        if (!this.auth) {
+          const ready = await this.initFirebaseEngine();
+          if (!ready) {
+            UI.showToast('Inserisci prima la configurazione Firebase nelle impostazioni.');
+            document.getElementById('firebase-config-details').open = true;
+            return;
+          }
+        }
+        try {
+          UI.updateCloudIndicator('connecting');
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(this.auth, provider);
+          UI.closeCloudModal();
+          UI.showToast('Accesso con Google effettuato!');
+        } catch (err) {
+          console.error('Errore login Google:', err);
+          UI.updateCloudIndicator('error');
+          if (err.code === 'auth/unauthorized-domain') {
+            UI.showToast('Dominio non autorizzato: aggiungi aureliocusani-png.github.io su Firebase.');
+          } else {
+            UI.showToast('Accesso non riuscito: verifica che Google sia attivo su Firebase Auth.');
+          }
+        }
+      },
+
+      subscribeToUserDoc(user) {
         if (this.unsubscribeSnapshot) {
           this.unsubscribeSnapshot();
-          this.unsubscribeSnapshot = null;
+        }
+        const docRef = doc(this.db, 'users_budget', user.uid);
+
+        this.unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+          this.isCloudConnected = true;
+          UI.updateCloudIndicator('connected', user);
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.config) AppState.config = data.config;
+            if (Array.isArray(data.expenses)) AppState.expenses = data.expenses;
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(AppState));
+            UI.renderAll();
+          } else {
+            // Primo accesso: salva sul Cloud eventuali spese già presenti in locale
+            this.saveState(AppState);
+          }
+        }, (error) => {
+          console.error('Errore lettura Firestore:', error);
+          this.isCloudConnected = false;
+          UI.updateCloudIndicator('error', user);
+          UI.showToast('Accesso al database negato: controlla le Regole di Firestore.');
+        });
+      },
+
+      async disconnectCloud() {
+        if (this.auth) {
+          await signOut(this.auth);
         }
         this.isCloudConnected = false;
-        this.saveCloudConfig(null);
+        this.currentUser = null;
         UI.updateCloudIndicator('offline');
       },
 
       loadState() {
         try {
-          const embedded = this.getEmbeddedState();
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) {
-            return embedded;
-          }
-          const local = JSON.parse(raw);
-          if (embedded && (!local.expenses || local.expenses.length === 0) && embedded.expenses && embedded.expenses.length > 0) {
-            return embedded;
-          }
-          return local;
+          return raw ? JSON.parse(raw) : null;
         } catch (err) {
           console.error('Errore lettura localStorage:', err);
-          return this.getEmbeddedState();
+          return null;
         }
       },
 
@@ -647,11 +678,9 @@
           console.error('Errore salvataggio localStorage:', err);
         }
 
-        const cloudCfg = this.loadCloudConfig();
-        if (this.isCloudConnected && this.db && cloudCfg && cloudCfg.syncCode) {
+        if (this.isCloudConnected && this.db && this.currentUser) {
           try {
-            const cleanRoom = cloudCfg.syncCode.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
-            const docRef = doc(this.db, 'budget_sync_rooms', cleanRoom);
+            const docRef = doc(this.db, 'users_budget', this.currentUser.uid);
             await setDoc(docRef, {
               config: state.config,
               expenses: state.expenses,
@@ -662,21 +691,6 @@
             UI.showToast('Salvato in locale (errore invio al Cloud).');
           }
         }
-      },
-
-      exportSelfContainedHTML(state) {
-        const embeddedScript = document.getElementById('embedded-app-data');
-        const safeJson = JSON.stringify(state).replace(/<\/script>/gi, '<\\/script>');
-        embeddedScript.textContent = safeJson;
-
-        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `budget-giornaliero-${Utils.getTodayISO()}.html`;
-        a.click();
-        URL.revokeObjectURL(url);
       }
     };
 
@@ -928,7 +942,7 @@
       toastTimeout: null,
       confirmCallback: null,
 
-      init() {
+      async init() {
         // Caricamento stato salvato o inizializzazione default
         const saved = StorageAdapter.loadState();
         if (saved) {
@@ -936,7 +950,6 @@
           if (Array.isArray(saved.expenses)) AppState.expenses = saved.expenses;
           if (saved.theme) AppState.theme = saved.theme;
         } else {
-          // Primo avvio: salva configurazione iniziale
           StorageAdapter.saveState(AppState);
         }
 
@@ -945,46 +958,58 @@
         this.bindEvents();
         this.renderAll();
 
-        // Ripristina connessione Cloud se configurata
-        const cloudCfg = StorageAdapter.loadCloudConfig();
-        if (cloudCfg && cloudCfg.firebaseConfig && cloudCfg.syncCode) {
-          StorageAdapter.connectCloud(cloudCfg.firebaseConfig, cloudCfg.syncCode, false);
+        // Nasconde il box di configurazione manuale se le chiavi sono già nel codice
+        if (StorageAdapter.hasValidPreconfiguredFirebase()) {
+          document.getElementById('firebase-config-details').classList.add('hidden');
         }
+
+        // Inizializza motore Firebase e ripristina eventuale sessione Google attiva
+        await StorageAdapter.initFirebaseEngine();
       },
 
-      updateCloudIndicator(status, roomName = '') {
+      updateCloudIndicator(status, user = null) {
         const dot = document.getElementById('cloud-dot');
         const text = document.getElementById('cloud-status-text');
         const banner = document.getElementById('cloud-connected-banner');
-        const roomSpan = document.getElementById('display-sync-room');
+        const emailSpan = document.getElementById('display-user-email');
+        const uidCode = document.getElementById('display-user-uid');
+        const loginSection = document.getElementById('google-login-section');
         const disconnectBtn = document.getElementById('btn-disconnect-cloud');
 
-        if (status === 'connected') {
+        if (status === 'connected' && user) {
           dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-          text.textContent = 'Cloud';
+          text.textContent = 'Google Sync';
           banner.classList.remove('hidden');
-          roomSpan.textContent = roomName;
+          emailSpan.textContent = user.email || 'Account Google connesso';
+          uidCode.textContent = user.uid;
+          loginSection.classList.add('hidden');
           disconnectBtn.classList.remove('hidden');
         } else if (status === 'connecting') {
           dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-          text.textContent = 'Sync...';
+          text.textContent = 'Accesso...';
         } else if (status === 'error') {
           dot.className = 'w-2 h-2 rounded-full bg-rose-500';
           text.textContent = 'Errore';
-          banner.classList.add('hidden');
+          if (user) {
+            banner.classList.remove('hidden');
+            emailSpan.textContent = user.email || '';
+            uidCode.textContent = user.uid;
+            loginSection.classList.add('hidden');
+            disconnectBtn.classList.remove('hidden');
+          }
         } else {
           dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
-          text.textContent = 'Locale';
+          text.textContent = 'Accedi';
           banner.classList.add('hidden');
+          loginSection.classList.remove('hidden');
           disconnectBtn.classList.add('hidden');
         }
       },
 
       openCloudModal() {
-        const saved = StorageAdapter.loadCloudConfig();
-        if (saved) {
-          document.getElementById('fb-config-input').value = JSON.stringify(saved.firebaseConfig, null, 2);
-          document.getElementById('fb-sync-code').value = saved.syncCode || '';
+        const saved = StorageAdapter.getEffectiveFirebaseConfig();
+        if (saved && !StorageAdapter.hasValidPreconfiguredFirebase()) {
+          document.getElementById('fb-config-input').value = JSON.stringify(saved, null, 2);
         }
         document.getElementById('cloud-modal').classList.remove('hidden');
       },
@@ -1374,30 +1399,40 @@
         document.getElementById('btn-open-cloud').addEventListener('click', () => this.openCloudModal());
         document.getElementById('btn-close-cloud').addEventListener('click', () => this.closeCloudModal());
 
+        document.getElementById('btn-google-signin').addEventListener('click', () => {
+          StorageAdapter.loginWithGoogle();
+        });
+
+        document.getElementById('btn-copy-uid').addEventListener('click', () => {
+          const uidText = document.getElementById('display-user-uid').textContent;
+          if (!uidText) return;
+          const tempInput = document.createElement('input');
+          tempInput.value = uidText;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          this.showToast('UID copiato negli appunti!');
+        });
+
         document.getElementById('btn-disconnect-cloud').addEventListener('click', async () => {
           await StorageAdapter.disconnectCloud();
           this.closeCloudModal();
-          this.showToast('Sincronizzazione Cloud scollegata.');
+          this.showToast('Disconnesso dall\'account Google.');
         });
 
         document.getElementById('cloud-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const rawCfg = document.getElementById('fb-config-input').value;
-          const syncCode = document.getElementById('fb-sync-code').value.trim();
-
-          if (!rawCfg || !syncCode) {
-            this.showToast('Inserisci sia la configurazione Firebase che un codice personale.');
+          if (!rawCfg) {
+            this.showToast('Incolla prima la configurazione Firebase.');
             return;
           }
-
           try {
             const firebaseConfig = StorageAdapter.parseFirebaseSnippet(rawCfg);
-            StorageAdapter.saveCloudConfig({ firebaseConfig, syncCode });
-            const ok = await StorageAdapter.connectCloud(firebaseConfig, syncCode, true);
-            if (ok) {
-              this.closeCloudModal();
-              this.showToast('Connesso al Cloud! I dati ora si sincronizzano in tempo reale.');
-            }
+            StorageAdapter.saveCustomFirebaseConfig(firebaseConfig);
+            await StorageAdapter.initFirebaseEngine();
+            this.showToast('Configurazione salvata! Ora premi "Accedi con Google".');
           } catch (err) {
             this.showToast('Formato configurazione Firebase non valido.');
           }
@@ -1437,18 +1472,6 @@
           const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
           document.getElementById('cfg-end-date').value = Utils.addDaysISO(start, 29);
           highlightPreset('preset-30-days');
-          this.updateConfigPreview();
-        });
-
-        document.getElementById('preset-next-month').addEventListener('click', () => {
-          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
-          document.getElementById('cfg-end-date').value = Utils.addOneMonthCycleISO(start);
-          this.updateConfigPreview();
-        });
-
-        document.getElementById('preset-30-days').addEventListener('click', () => {
-          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
-          document.getElementById('cfg-end-date').value = Utils.addDaysISO(start, 29);
           this.updateConfigPreview();
         });
 
@@ -1582,71 +1605,111 @@
           this.renderExpensesList(BudgetEngine.calculateMetrics());
         });
 
-        // Salva App + Dati in un unico file HTML portabile
-        document.getElementById('btn-export-self-html').addEventListener('click', () => {
-          StorageAdapter.exportSelfContainedHTML(AppState);
-          this.showToast('File HTML auto-contenuto scaricato! Puoi copiarlo su qualsiasi dispositivo.');
-        });
-
-        // Esporta JSON
+        // Esporta JSON (con download affidabile su desktop e mobile)
         document.getElementById('btn-export-json').addEventListener('click', () => {
-          const dataStr = JSON.stringify(AppState, null, 2);
-          const blob = new Blob([dataStr], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `budget-giornaliero-backup-${Utils.getTodayISO()}.json`;
-          a.click();
-          URL.revokeObjectURL(url);
-          this.showToast('Backup JSON scaricato.');
+          try {
+            const payload = {
+              app: 'BudgetGiornaliero',
+              exportedAt: new Date().toISOString(),
+              config: AppState.config,
+              expenses: AppState.expenses
+            };
+            const dataStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `budget-giornaliero-backup-${Utils.getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }, 250);
+            this.showToast(`Backup JSON scaricato (${AppState.expenses.length} spese).`);
+          } catch (err) {
+            console.error('Errore esportazione JSON:', err);
+            this.showToast('Errore durante l\'esportazione del file JSON.');
+          }
         });
 
-        // Importa JSON
+        // Importa JSON (validazione completa, normalizzazione campi e sync su Cloud)
         document.getElementById('input-import-json').addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (!file) return;
 
           const reader = new FileReader();
-          reader.onload = (event) => {
+          reader.onload = async (event) => {
             try {
               const parsed = JSON.parse(event.target.result);
-              if (!parsed.config || !Array.isArray(parsed.expenses)) {
-                throw new Error('Formato file non valido');
+              if (!parsed || !parsed.config || !Array.isArray(parsed.expenses)) {
+                throw new Error('Struttura JSON non riconosciuta');
               }
-              AppState.config = parsed.config;
-              AppState.expenses = parsed.expenses;
-              StorageAdapter.saveState(AppState);
+
+              const initialBudget = Number(parsed.config.initialBudget);
+              const startDate = String(parsed.config.startDate || '');
+              const endDate = String(parsed.config.endDate || '');
+              if (isNaN(initialBudget) || initialBudget <= 0 || !startDate || !endDate) {
+                throw new Error('Parametri del ciclo non validi nel file');
+              }
+
+              const normalizedExpenses = parsed.expenses
+                .filter(item => item && !isNaN(Number(item.amount)) && Number(item.amount) > 0 && item.date)
+                .map(item => ({
+                  id: String(item.id || Utils.generateId()),
+                  amount: Number(item.amount),
+                  date: String(item.date),
+                  category: String(item.category || 'Altro'),
+                  note: String(item.note || '')
+                }));
+
+              AppState.config = { initialBudget, startDate, endDate };
+              AppState.expenses = normalizedExpenses;
+
+              await StorageAdapter.saveState(AppState);
               this.renderAll();
-              this.showToast('Dati importati con successo!');
+              this.showToast(`Importate ${normalizedExpenses.length} spese con successo!`);
             } catch (err) {
-              this.showToast('Errore: file JSON non valido.');
+              console.error('Errore importazione JSON:', err);
+              this.showToast('Errore: il file selezionato non è un backup valido.');
             }
             e.target.value = '';
           };
           reader.readAsText(file);
         });
 
-        // Esporta CSV
+        // Esporta CSV (compatibile con Excel italiano con separatore punto e virgola)
         document.getElementById('btn-export-csv').addEventListener('click', () => {
-          const headers = ['Data', 'Categoria', 'Importo_EUR', 'Note'];
-          const rows = AppState.expenses
-            .sort((a, b) => a.date.localeCompare(b.date))
-            .map(exp => [
-              exp.date,
-              `"${(exp.category || '').replace(/"/g, '""')}"`,
-              exp.amount.toFixed(2).replace('.', ','),
-              `"${(exp.note || '').replace(/"/g, '""')}"`
-            ].join(';'));
+          try {
+            const headers = ['Data', 'Categoria', 'Importo_EUR', 'Note'];
+            const rows = [...AppState.expenses]
+              .sort((a, b) => a.date.localeCompare(b.date))
+              .map(exp => [
+                exp.date,
+                `"${(exp.category || '').replace(/"/g, '""')}"`,
+                Number(exp.amount).toFixed(2).replace('.', ','),
+                `"${(exp.note || '').replace(/"/g, '""')}"`
+              ].join(';'));
 
-          const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
-          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `spese-budget-${Utils.getTodayISO()}.csv`;
-          a.click();
-          URL.revokeObjectURL(url);
-          this.showToast('File CSV esportato.');
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `spese-budget-${Utils.getTodayISO()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }, 250);
+            this.showToast('File CSV esportato.');
+          } catch (err) {
+            console.error('Errore esportazione CSV:', err);
+            this.showToast('Errore durante l\'esportazione CSV.');
+          }
         });
       }
     };
