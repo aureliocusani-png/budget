@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#09090b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- Meta tag anti-cache per ricevere subito ogni modifica su Android -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Budget Giornaliero - Controllo Spese</title>
+  <!-- Tailwind CSS via CDN per layout fluido e mobile-first -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Stili minimi di supporto per accessibilità e fluidità touch su Android */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Nasconde le frecce nei campi numerici su alcuni browser */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen pb-24 transition-colors duration-200">
+
+  <!-- =====================================================================
+       HEADER & AZIONI RAPIDE
+       ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/90 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center font-extrabold text-lg shadow-sm border border-zinc-700/20">
+          €
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">Budget Giornaliero</h1>
+          <p id="header-period-label" class="text-xs text-zinc-500 dark:text-zinc-400">Nessun ciclo attivo</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Pulsante Tema Chiaro/Scuro -->
+        <button id="btn-theme-toggle" type="button" aria-label="Cambia tema"
+          class="p-2.5 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-900 active:scale-95 transition">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <!-- Pulsante Stato Sincronizzazione Cloud -->
+        <button id="btn-open-cloud" type="button" aria-label="Sincronizzazione Cloud"
+          class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-zinc-200/80 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-300/60 dark:border-zinc-800 hover:bg-zinc-300/70 dark:hover:bg-zinc-800 active:scale-95 transition flex items-center gap-1.5">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+          <span id="cloud-status-text">Locale</span>
+        </button>
+
+        <!-- Pulsante Configurazione Ciclo -->
+        <button id="btn-open-config" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-200/80 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-300/60 dark:border-zinc-800 hover:bg-zinc-300/70 dark:hover:bg-zinc-800 active:scale-95 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Ciclo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENITORE PRINCIPALE
+       ===================================================================== -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+
+    <!-- BANNER NOTIFICHE / FEEDBACK IN-APP (Sostituisce alert/confirm) -->
+    <div id="toast-container" class="hidden fixed bottom-5 left-4 right-4 z-50 max-w-lg mx-auto">
+      <div id="toast-box" class="rounded-2xl px-4 py-3 shadow-xl border flex items-center justify-between gap-3 text-sm font-medium bg-zinc-900 text-zinc-100 dark:bg-zinc-800 border-zinc-700">
+        <span id="toast-message">Messaggio</span>
+        <button id="toast-close" type="button" class="text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         1. DASHBOARD PRINCIPALE: DISPONIBILITÀ ODIERNA
+         =================================================================== -->
+    <section id="dashboard-card" class="rounded-3xl p-5 shadow-md border transition-colors duration-300 bg-white border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Disponibilità per Oggi</span>
+        <span id="status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-emerald-400">
+          In linea
+        </span>
+      </div>
+
+      <!-- Cifra Principale -->
+      <div class="my-2 flex items-baseline gap-2">
+        <span id="today-available" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+          € 0,00
+        </span>
+      </div>
+
+      <!-- Sottotitolo esplicativo del calcolo odierno -->
+      <div class="mb-4 space-y-1.5">
+        <p id="today-formula-detail" class="text-xs text-zinc-500 dark:text-zinc-400">
+          Quota base: € 0,00/g • Speso oggi: € 0,00
+        </p>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="rollover-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-zinc-100 text-emerald-700 dark:bg-zinc-800 dark:text-emerald-400">
+            Risparmio accumulato: +€ 0,00
+          </span>
+          <span id="start-of-day-label" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            (Totale a inizio giornata: € 0,00)
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra di avanzamento consumo odierno -->
+      <div class="space-y-1.5 mb-5">
+        <div class="flex justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <span>Consumo quota di oggi</span>
+          <span id="today-progress-pct">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+          <div id="today-progress-bar" class="h-full rounded-full bg-zinc-800 dark:bg-zinc-200 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Griglia Metriche Secondarie (3 colonne su mobile/tablet) -->
+      <div class="grid grid-cols-3 gap-2 pt-3 border-t border-zinc-200/80 dark:border-zinc-800">
+        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl p-2.5 text-center">
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">Budget Residuo</p>
+          <p id="metric-total-remaining" class="text-sm font-bold mt-0.5 truncate">€ 0,00</p>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl p-2.5 text-center">
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">Giorni Rimasti</p>
+          <p id="metric-days-remaining" class="text-sm font-bold mt-0.5">0 gg</p>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/80 rounded-2xl p-2.5 text-center">
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">Media Restanti</p>
+          <p id="metric-daily-avg" class="text-sm font-bold mt-0.5 truncate">€ 0,00/g</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. INSERIMENTO RAPIDO SPESA QUOTIDIANA
+         =================================================================== -->
+    <section class="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-zinc-200/90 dark:border-zinc-800">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="expense-form-title" class="text-base font-bold">Nuova Spesa</h2>
+        <button id="btn-cancel-edit" type="button" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50">
+          Annulla modifica
+        </button>
+      </div>
+
+      <form id="expense-form" class="space-y-3.5" novalidate>
+        <input type="hidden" id="expense-id" value="">
+
+        <!-- Riga 1: Importo (tastierino decimale Android) + Data -->
+        <div class="grid grid-cols-5 gap-2.5">
+          <div class="col-span-3">
+            <label for="expense-amount" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+              Importo (€) *
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-lg">€</span>
+              <input id="expense-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" required
+                class="w-full pl-8 pr-3 py-3 text-lg font-bold rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
+            </div>
+          </div>
+
+          <div class="col-span-2">
+            <label for="expense-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+              Data
+            </label>
+            <input id="expense-date" type="date" required
+              class="w-full px-3 py-3 text-sm font-medium rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
+          </div>
+        </div>
+
+        <!-- Riga 2: Categorie Rapide (Chip cliccabili con un dito) -->
+        <div>
+          <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+            Categoria rapida
+          </label>
+          <div id="category-chips" class="flex flex-wrap gap-1.5">
+            <button type="button" data-cat="Spesa" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 border border-zinc-900 dark:border-zinc-100 transition">🛒 Spesa</button>
+            <button type="button" data-cat="Carburante" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">⛽ Carburante</button>
+            <button type="button" data-cat="Amazon" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">📦 Amazon</button>
+            <button type="button" data-cat="Altro" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🧾 Altro</button>
+          </div>
+        </div>
+
+        <!-- Riga 3: Note / Descrizione opzionale -->
+        <div>
+          <label for="expense-note" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            Nota / Descrizione (opzionale)
+          </label>
+          <input id="expense-note" type="text" maxlength="80" placeholder="Es. Supermercato, panino, benzina..."
+            class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
+        </div>
+
+        <!-- Pulsante Invio Grande Mobile-First -->
+        <button id="btn-submit-expense" type="submit"
+          class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white active:scale-[0.99] text-white dark:text-zinc-950 font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span id="btn-submit-label">Aggiungi Spesa</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ===================================================================
+         3. STORICO SPESE & RIEPILOGO GIORNALIERO (Con Tab)
+         =================================================================== -->
+    <section class="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-zinc-200/90 dark:border-zinc-800">
+      <!-- Switch Tab Storico / Riepilogo Giorni -->
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="inline-flex p-1 rounded-2xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 w-full">
+          <button id="tab-expenses" type="button"
+            class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition">
+            Movimenti (<span id="count-expenses">0</span>)
+          </button>
+          <button id="tab-daily-summary" type="button"
+            class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 transition">
+            Riepilogo Giorni
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtro Rapido Periodo (Oggi / Tutte) e Categoria -->
+      <div id="filter-bar" class="mb-3 grid grid-cols-2 gap-2">
+        <select id="filter-period" aria-label="Filtra per periodo"
+          class="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+          <option value="ALL">Tutte le date</option>
+          <option value="TODAY">Solo Oggi</option>
+        </select>
+
+        <select id="filter-category" aria-label="Filtra per categoria"
+          class="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+          <option value="ALL">Tutte le categorie</option>
+          <option value="Spesa">🛒 Spesa</option>
+          <option value="Carburante">⛽ Carburante</option>
+          <option value="Amazon">📦 Amazon</option>
+          <option value="Altro">🧾 Altro</option>
+        </select>
+      </div>
+
+      <!-- Vista 1: Lista Cronologica Spese -->
+      <div id="view-expenses-list" class="space-y-2.5">
+        <!-- Popolata via JavaScript -->
+      </div>
+
+      <!-- Vista 2: Riepilogo Giornaliero -->
+      <div id="view-daily-summary" class="hidden space-y-2.5">
+        <!-- Popolata via JavaScript -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. BACKUP, ESPORTAZIONE E PERSONALIZZAZIONE DATI
+         =================================================================== -->
+    <section class="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border border-zinc-200/90 dark:border-zinc-800 space-y-3">
+      <h2 class="text-sm font-bold text-zinc-800 dark:text-zinc-200">Portabilità e Backup Dati</h2>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        I dati si salvano automaticamente su questo telefono. Se vuoi trasferire l'intera app su un altro cellulare portando con te tutte le spese già incluse nel file, scarica la copia aggiornata qui sotto.
+      </p>
+
+      <!-- Pulsante principale per scaricare il file HTML con i dati incorporati -->
+      <button id="btn-export-self-html" type="button"
+        class="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 shadow-sm transition flex items-center justify-center gap-2">
+        💾 Salva App + Dati in un unico file (.html)
+      </button>
+
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button id="btn-export-json" type="button"
+          class="py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center">
+          ⬇ Esporta JSON
+        </button>
+        <label for="input-import-json"
+          class="cursor-pointer py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center flex items-center justify-center">
+          ⬆ Importa JSON
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+        </label>
+        <button id="btn-export-csv" type="button"
+          class="py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition text-center">
+          📊 Esporta CSV
+        </button>
+      </div>
+    </section>
+
+    <!-- Indicatore versione per verificare subito l'aggiornamento su mobile -->
+    <footer class="text-center pb-4">
+      <p class="text-[11px] text-zinc-400 dark:text-zinc-600">Budget Giornaliero • v1.4 Cloud Ready</p>
+    </footer>
+
+  </main>
+
+  <!-- =====================================================================
+       5. MODALE CONFIGURAZIONE CICLO BUDGET
+       ===================================================================== -->
+  <div id="config-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Imposta Ciclo Budget</h2>
+        <button id="btn-close-config" type="button" aria-label="Chiudi"
+          class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          ✕
+        </button>
+      </div>
+
+      <form id="config-form" class="space-y-4">
+        <div>
+          <label for="cfg-initial-budget" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            Importo Iniziale (€) *
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-lg">€</span>
+            <input id="cfg-initial-budget" type="number" inputmode="decimal" step="0.01" min="1" required
+              class="w-full pl-8 pr-3 py-3 text-lg font-bold rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cfg-start-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+              Data Inizio *
+            </label>
+            <input id="cfg-start-date" type="date" required
+              class="w-full px-3 py-2.5 text-sm font-medium rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
+          </div>
+          <div>
+            <label for="cfg-end-date" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+              Data Fine *
+            </label>
+            <input id="cfg-end-date" type="date" required
+              class="w-full px-3 py-2.5 text-sm font-medium rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
+          </div>
+        </div>
+
+        <!-- Scorciatoie rapide durata ciclo -->
+        <div class="flex flex-wrap gap-1.5" id="preset-buttons-group">
+          <button type="button" id="preset-end-month"
+            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+            Fino a fine mese
+          </button>
+          <button type="button" id="preset-next-month"
+            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+            1 Mese esatto
+          </button>
+          <button type="button" id="preset-30-days"
+            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+            30 Giorni
+          </button>
+        </div>
+
+        <!-- Anteprima calcolo quota giornaliera -->
+        <div class="p-3.5 rounded-2xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Durata ciclo</p>
+            <p id="cfg-preview-days" class="text-sm font-bold text-zinc-900 dark:text-zinc-100">30 giorni</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Quota giornaliera iniziale</p>
+            <p id="cfg-preview-daily" class="text-base font-extrabold text-zinc-900 dark:text-white">€ 16,67</p>
+          </div>
+        </div>
+
+        <!-- Opzione azzeramento spese -->
+        <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+          <input id="cfg-reset-expenses" type="checkbox" class="w-4 h-4 rounded text-zinc-900 focus:ring-zinc-500">
+          <span class="text-xs text-zinc-600 dark:text-zinc-400">Azzera anche le spese registrate finora</span>
+        </label>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-bold text-sm shadow-sm transition">
+          Salva Configurazione
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. MODALE CONFERMA ELIMINAZIONE (Sostituisce window.confirm)
+       ===================================================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold">Conferma azione</h3>
+      <p id="confirm-text" class="text-sm text-zinc-600 dark:text-zinc-400">Sei sicuro di voler procedere?</p>
+      <div class="flex gap-2.5 pt-1">
+        <button id="confirm-cancel" type="button"
+          class="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+          Annulla
+        </button>
+        <button id="confirm-ok" type="button"
+          class="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">
+          Elimina
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       7. MODALE SINCRONIZZAZIONE CLOUD (FIREBASE)
+       ===================================================================== -->
+  <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold">Sincronizzazione Cloud</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Collega il tuo database gratuito Firebase</p>
+        </div>
+        <button id="btn-close-cloud" type="button" aria-label="Chiudi"
+          class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          ✕
+        </button>
+      </div>
+
+      <div id="cloud-connected-banner" class="hidden p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 space-y-1">
+        <p class="font-bold">✓ Sincronizzazione attiva in tempo reale</p>
+        <p class="opacity-80">ID Stanza Sync: <span id="display-sync-room" class="font-mono font-bold"></span></p>
+      </div>
+
+      <form id="cloud-form" class="space-y-3">
+        <div>
+          <label for="fb-config-input" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            1. Incolla qui la configurazione Firebase (firebaseConfig)
+          </label>
+          <textarea id="fb-config-input" rows="5" placeholder='{"apiKey": "AIza...", "authDomain": "...", "projectId": "..."}'
+            class="w-full p-3 text-xs font-mono rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500"></textarea>
+          <p class="text-[11px] text-zinc-500 mt-1">Puoi incollare l'intero blocco copiato dalla console di Firebase.</p>
+        </div>
+
+        <div>
+          <label for="fb-sync-code" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+            2. Codice Personale di Sincronizzazione (es. tuo-nome-2026)
+          </label>
+          <input id="fb-sync-code" type="text" placeholder="es. mario-budget-2026"
+            class="w-full px-3.5 py-2.5 text-sm font-medium rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500">
+          <p class="text-[11px] text-zinc-500 mt-1">Usa lo stesso codice su telefono e PC per condividere le stesse spese.</p>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button id="btn-disconnect-cloud" type="button"
+            class="hidden py-3 px-3 rounded-2xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+            Scollega
+          </button>
+          <button type="submit"
+            class="flex-1 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-bold text-xs shadow-sm transition">
+            Salva e Connetti Cloud
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DATI INCORPORATI NEL FILE (Per portabilità tra dispositivi)
+       ===================================================================== -->
+  <script id="embedded-app-data" type="application/json">null</script>
+
+  <!-- =====================================================================
+       LOGICA JAVASCRIPT ES6+ MODULARE E COMMENTATA (Con Firebase SDK v11)
+       ===================================================================== -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * =========================================================================
+     * 1. STORAGE ADAPTER (Cloud Firestore + Dati incorporati + localStorage)
+     * =========================================================================
+     */
+    const StorageAdapter = {
+      STORAGE_KEY: 'budget_giornaliero_app_v1',
+      CLOUD_CFG_KEY: 'budget_giornaliero_firebase_cfg_v1',
+      fbApp: null,
+      db: null,
+      auth: null,
+      unsubscribeSnapshot: null,
+      isCloudConnected: false,
+
+      getEmbeddedState() {
+        try {
+          const el = document.getElementById('embedded-app-data');
+          if (!el || !el.textContent) return null;
+          const parsed = JSON.parse(el.textContent.trim());
+          return parsed && parsed.config ? parsed : null;
+        } catch (err) {
+          console.error('Errore lettura dati incorporati:', err);
+          return null;
+        }
+      },
+
+      loadCloudConfig() {
+        try {
+          const raw = localStorage.getItem(this.CLOUD_CFG_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      saveCloudConfig(cfgObj) {
+        if (!cfgObj) {
+          localStorage.removeItem(this.CLOUD_CFG_KEY);
+        } else {
+          localStorage.setItem(this.CLOUD_CFG_KEY, JSON.stringify(cfgObj));
+        }
+      },
+
+      parseFirebaseSnippet(rawText) {
+        const text = rawText.trim();
+        // Estrae anche se l'utente incolla "const firebaseConfig = { ... };"
+        const match = text.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error('Configurazione non valida');
+        let jsonLike = match[0]
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        const obj = JSON.parse(jsonLike);
+        if (!obj.apiKey || !obj.projectId) {
+          throw new Error('Mancano apiKey o projectId');
+        }
+        return obj;
+      },
+
+      async connectCloud(firebaseConfig, syncCode, pushLocalFirst = false) {
+        try {
+          UI.updateCloudIndicator('connecting');
+          if (this.unsubscribeSnapshot) {
+            this.unsubscribeSnapshot();
+            this.unsubscribeSnapshot = null;
+          }
+          if (getApps().length > 0) {
+            await deleteApp(getApps()[0]);
+          }
+
+          this.fbApp = initializeApp(firebaseConfig);
+          this.auth = getAuth(this.fbApp);
+          this.db = getFirestore(this.fbApp);
+
+          await signInAnonymously(this.auth);
+
+          const cleanRoom = syncCode.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+          const docRef = doc(this.db, 'budget_sync_rooms', cleanRoom);
+
+          if (pushLocalFirst) {
+            await setDoc(docRef, {
+              config: AppState.config,
+              expenses: AppState.expenses,
+              updatedAt: Date.now()
+            }, { merge: true });
+          }
+
+          this.unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+            this.isCloudConnected = true;
+            UI.updateCloudIndicator('connected', cleanRoom);
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data.config) AppState.config = data.config;
+              if (Array.isArray(data.expenses)) AppState.expenses = data.expenses;
+              localStorage.setItem(this.STORAGE_KEY, JSON.stringify(AppState));
+              UI.renderAll();
+            } else {
+              // Se la stanza sul cloud è vuota, carica i dati locali attuali
+              this.saveState(AppState);
+            }
+          }, (error) => {
+            console.error('Errore sincronizzazione Firestore:', error);
+            this.isCloudConnected = false;
+            UI.updateCloudIndicator('error');
+            UI.showToast('Errore connessione Cloud: verifica le regole di Firestore.');
+          });
+
+          return true;
+        } catch (err) {
+          console.error('Errore inizializzazione Firebase:', err);
+          this.isCloudConnected = false;
+          UI.updateCloudIndicator('error');
+          UI.showToast('Configurazione Firebase non valida.');
+          return false;
+        }
+      },
+
+      async disconnectCloud() {
+        if (this.unsubscribeSnapshot) {
+          this.unsubscribeSnapshot();
+          this.unsubscribeSnapshot = null;
+        }
+        this.isCloudConnected = false;
+        this.saveCloudConfig(null);
+        UI.updateCloudIndicator('offline');
+      },
+
+      loadState() {
+        try {
+          const embedded = this.getEmbeddedState();
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) {
+            return embedded;
+          }
+          const local = JSON.parse(raw);
+          if (embedded && (!local.expenses || local.expenses.length === 0) && embedded.expenses && embedded.expenses.length > 0) {
+            return embedded;
+          }
+          return local;
+        } catch (err) {
+          console.error('Errore lettura localStorage:', err);
+          return this.getEmbeddedState();
+        }
+      },
+
+      async saveState(state) {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Errore salvataggio localStorage:', err);
+        }
+
+        const cloudCfg = this.loadCloudConfig();
+        if (this.isCloudConnected && this.db && cloudCfg && cloudCfg.syncCode) {
+          try {
+            const cleanRoom = cloudCfg.syncCode.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+            const docRef = doc(this.db, 'budget_sync_rooms', cleanRoom);
+            await setDoc(docRef, {
+              config: state.config,
+              expenses: state.expenses,
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.error('Errore salvataggio Cloud:', err);
+            UI.showToast('Salvato in locale (errore invio al Cloud).');
+          }
+        }
+      },
+
+      exportSelfContainedHTML(state) {
+        const embeddedScript = document.getElementById('embedded-app-data');
+        const safeJson = JSON.stringify(state).replace(/<\/script>/gi, '<\\/script>');
+        embeddedScript.textContent = safeJson;
+
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `budget-giornaliero-${Utils.getTodayISO()}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. UTILITÀ DATE E VALUTA (Gestione sicura fuso orario locale)
+     * =========================================================================
+     */
+    const Utils = {
+      /**
+       * Restituisce la data locale corrente in formato YYYY-MM-DD
+       * Evita i bug di spostamento giorno dovuti a toISOString() (UTC).
+       */
+      getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      },
+
+      /**
+       * Converte una stringa YYYY-MM-DD in oggetto Date a mezzanotte locale
+       */
+      parseLocalDate(isoStr) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        return new Date(y, m - 1, d, 0, 0, 0, 0);
+      },
+
+      /**
+       * Formatta una data Date in YYYY-MM-DD
+       */
+      formatDateISO(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      },
+
+      /**
+       * Formatta una data YYYY-MM-DD in formato leggibile italiano (es. "27 nov 2026")
+       */
+      formatDateIT(isoStr) {
+        if (!isoStr) return '';
+        const date = this.parseLocalDate(isoStr);
+        return date.toLocaleDateString('it-IT', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      },
+
+      /**
+       * Calcola il numero di giorni inclusivi tra due date YYYY-MM-DD.
+       * Esempio: dal 10 al 10 = 1 giorno; dal 10 al 12 = 3 giorni.
+       */
+      daysBetweenInclusive(startISO, endISO) {
+        const start = this.parseLocalDate(startISO);
+        const end = this.parseLocalDate(endISO);
+        const msPerDay = 1000 * 60 * 60 * 24;
+        const diff = Math.round((end - start) / msPerDay);
+        return diff + 1;
+      },
+
+      /**
+       * Formatta un numero in Euro secondo lo standard italiano (es. € 12,50)
+       */
+      formatCurrency(amount) {
+        const num = Number(amount) || 0;
+        return new Intl.NumberFormat('it-IT', {
+          style: 'currency',
+          currency: 'EUR',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(num);
+      },
+
+      /**
+       * Genera un ID univoco semplice per ogni spesa
+       */
+      generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+      },
+
+      /**
+       * Restituisce l'ultimo giorno del mese per una data YYYY-MM-DD
+       */
+      getEndOfMonthISO(isoStr) {
+        const d = this.parseLocalDate(isoStr);
+        const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+        return this.formatDateISO(lastDay);
+      },
+
+      /**
+       * Aggiunge N giorni a una data YYYY-MM-DD
+       */
+      addDaysISO(isoStr, days) {
+        const d = this.parseLocalDate(isoStr);
+        d.setDate(d.getDate() + days);
+        return this.formatDateISO(d);
+      },
+
+      /**
+       * Aggiunge 1 mese a una data YYYY-MM-DD (sottraendo 1 giorno per ciclo mensile esatto)
+       */
+      addOneMonthCycleISO(isoStr) {
+        const d = this.parseLocalDate(isoStr);
+        d.setMonth(d.getMonth() + 1);
+        d.setDate(d.getDate() - 1);
+        return this.formatDateISO(d);
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. STATO DELL'APPLICAZIONE E MOTORE DI CALCOLO BUDGET
+     * =========================================================================
+     */
+    const AppState = {
+      config: {
+        initialBudget: 500,
+        startDate: Utils.getTodayISO(),
+        endDate: Utils.addOneMonthCycleISO(Utils.getTodayISO())
+      },
+      expenses: [], // Array di { id, amount, category, note, date }
+      selectedCategory: 'Spesa',
+      activeTab: 'expenses', // 'expenses' | 'daily'
+      theme: 'dark'
+    };
+
+    const BudgetEngine = {
+      /**
+       * Calcola tutte le metriche principali con riporto esplicito dei risparmi passati:
+       * - quotaBaseGiornaliera = budgetIniziale / giorniTotaliCiclo
+       * - giorniPassati = giorni trascorsi nel ciclo fino a ieri (incluso)
+       * - saldoGiorniPrecedenti = (quotaBaseGiornaliera * giorniPassati) - speseGiorniPrecedenti
+       * - quotaInizioOggi = quotaBaseGiornaliera + saldoGiorniPrecedenti
+       * - disponibilitaOggi = quotaInizioOggi - speseDiOggi
+       */
+      calculateMetrics() {
+        const todayISO = Utils.getTodayISO();
+        const { initialBudget, startDate, endDate } = AppState.config;
+
+        // Filtra solo le spese che ricadono nel ciclo configurato
+        const cycleExpenses = AppState.expenses.filter(exp => exp.date >= startDate && exp.date <= endDate);
+
+        // Giorni totali inclusivi del ciclo: (dataFine - dataInizio) + 1
+        const totalCycleDays = Math.max(1, Utils.daysBetweenInclusive(startDate, endDate));
+
+        // Quota giornaliera base costante del ciclo
+        const baseDailyQuota = initialBudget / totalCycleDays;
+
+        const isBeforeStart = todayISO < startDate;
+        const isCycleExpired = todayISO > endDate;
+
+        // Calcolo giorni trascorsi prima di oggi (dal giorno di inizio ciclo fino a ieri, limitati al ciclo)
+        let elapsedDaysBeforeToday = 0;
+        if (!isBeforeStart) {
+          const yesterdayISO = Utils.addDaysISO(todayISO, -1);
+          const effectiveYesterday = yesterdayISO > endDate ? endDate : yesterdayISO;
+          if (effectiveYesterday >= startDate) {
+            elapsedDaysBeforeToday = Math.max(0, Utils.daysBetweenInclusive(startDate, effectiveYesterday));
+          }
+        }
+
+        // Giorni rimanenti nel ciclo (incluso oggi)
+        const effectiveToday = isBeforeStart ? startDate : todayISO;
+        const daysRemaining = isCycleExpired ? 0 : Math.max(1, Utils.daysBetweenInclusive(effectiveToday, endDate));
+
+        // Suddivisione spese: precedenti a oggi, di oggi, future nel ciclo, e totali
+        let spentBeforeToday = 0;
+        let spentToday = 0;
+        let totalSpentInCycle = 0;
+
+        cycleExpenses.forEach(exp => {
+          const val = Number(exp.amount) || 0;
+          totalSpentInCycle += val;
+          if (exp.date < todayISO) {
+            spentBeforeToday += val;
+          } else if (exp.date === todayISO) {
+            spentToday += val;
+          }
+        });
+
+        // Budget teorico dei giorni passati e saldo (risparmio/sforamento) accumulato fino a ieri
+        const theoreticalPastBudget = baseDailyQuota * elapsedDaysBeforeToday;
+        const previousDaysBalance = theoreticalPastBudget - spentBeforeToday;
+
+        // Quota disponibile all'inizio di oggi = quota base + risparmio/sforamento accumulato
+        const startOfDayQuota = isCycleExpired
+          ? (initialBudget - totalSpentInCycle)
+          : (baseDailyQuota + previousDaysBalance);
+
+        // Disponibilità residua per OGGI = quota inizio oggi - spese sostenute oggi
+        const todayAvailable = isCycleExpired
+          ? (initialBudget - totalSpentInCycle)
+          : (startOfDayQuota - spentToday);
+
+        // Budget totale residuo su tutto il periodo
+        const totalRemaining = initialBudget - totalSpentInCycle;
+
+        // Nuova media per i giorni restanti come riferimento utile
+        const averageRemainingPerDay = daysRemaining > 0 ? (totalRemaining / daysRemaining) : totalRemaining;
+
+        // Percentuale di consumo della quota odierna
+        let todayUsagePct = 0;
+        if (startOfDayQuota > 0) {
+          todayUsagePct = Math.round((spentToday / startOfDayQuota) * 100);
+        } else if (spentToday > 0) {
+          todayUsagePct = 100;
+        }
+
+        // Stato semaforo: 'green' | 'amber' | 'red'
+        let status = 'green';
+        if (todayAvailable < 0 || totalRemaining < 0) {
+          status = 'red';
+        } else if (startOfDayQuota > 0 && todayAvailable <= startOfDayQuota * 0.25) {
+          status = 'amber';
+        }
+
+        return {
+          todayISO,
+          isCycleExpired,
+          totalCycleDays,
+          elapsedDaysBeforeToday,
+          daysRemaining,
+          baseDailyQuota,
+          previousDaysBalance,
+          spentBeforeToday,
+          spentToday,
+          totalSpentInCycle,
+          startOfDayQuota,
+          todayAvailable,
+          totalRemaining,
+          averageRemainingPerDay,
+          todayUsagePct,
+          status,
+          cycleExpenses
+        };
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. INTERFACCIA UTENTE E RENDERING DOM
+     * =========================================================================
+     */
+    const UI = {
+      toastTimeout: null,
+      confirmCallback: null,
+
+      init() {
+        // Caricamento stato salvato o inizializzazione default
+        const saved = StorageAdapter.loadState();
+        if (saved) {
+          if (saved.config) AppState.config = saved.config;
+          if (Array.isArray(saved.expenses)) AppState.expenses = saved.expenses;
+          if (saved.theme) AppState.theme = saved.theme;
+        } else {
+          // Primo avvio: salva configurazione iniziale
+          StorageAdapter.saveState(AppState);
+        }
+
+        this.applyTheme(AppState.theme);
+        this.resetExpenseForm();
+        this.bindEvents();
+        this.renderAll();
+
+        // Ripristina connessione Cloud se configurata
+        const cloudCfg = StorageAdapter.loadCloudConfig();
+        if (cloudCfg && cloudCfg.firebaseConfig && cloudCfg.syncCode) {
+          StorageAdapter.connectCloud(cloudCfg.firebaseConfig, cloudCfg.syncCode, false);
+        }
+      },
+
+      updateCloudIndicator(status, roomName = '') {
+        const dot = document.getElementById('cloud-dot');
+        const text = document.getElementById('cloud-status-text');
+        const banner = document.getElementById('cloud-connected-banner');
+        const roomSpan = document.getElementById('display-sync-room');
+        const disconnectBtn = document.getElementById('btn-disconnect-cloud');
+
+        if (status === 'connected') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          text.textContent = 'Cloud';
+          banner.classList.remove('hidden');
+          roomSpan.textContent = roomName;
+          disconnectBtn.classList.remove('hidden');
+        } else if (status === 'connecting') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+          text.textContent = 'Sync...';
+        } else if (status === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          text.textContent = 'Errore';
+          banner.classList.add('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+          text.textContent = 'Locale';
+          banner.classList.add('hidden');
+          disconnectBtn.classList.add('hidden');
+        }
+      },
+
+      openCloudModal() {
+        const saved = StorageAdapter.loadCloudConfig();
+        if (saved) {
+          document.getElementById('fb-config-input').value = JSON.stringify(saved.firebaseConfig, null, 2);
+          document.getElementById('fb-sync-code').value = saved.syncCode || '';
+        }
+        document.getElementById('cloud-modal').classList.remove('hidden');
+      },
+
+      closeCloudModal() {
+        document.getElementById('cloud-modal').classList.add('hidden');
+      },
+
+      applyTheme(theme) {
+        AppState.theme = theme;
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+
+      showToast(message) {
+        const container = document.getElementById('toast-container');
+        const msgEl = document.getElementById('toast-message');
+        msgEl.textContent = message;
+        container.classList.remove('hidden');
+
+        clearTimeout(this.toastTimeout);
+        this.toastTimeout = setTimeout(() => {
+          container.classList.add('hidden');
+        }, 3200);
+      },
+
+      openConfirm(title, text, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-text').textContent = text;
+        this.confirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      },
+
+      closeConfirm() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        this.confirmCallback = null;
+      },
+
+      renderAll() {
+        const metrics = BudgetEngine.calculateMetrics();
+        this.renderHeader();
+        this.renderDashboard(metrics);
+        this.renderExpensesList(metrics);
+        this.renderDailySummary(metrics);
+      },
+
+      renderHeader() {
+        const { initialBudget, startDate, endDate } = AppState.config;
+        const label = `${Utils.formatDateIT(startDate)} → ${Utils.formatDateIT(endDate)} (${Utils.formatCurrency(initialBudget)})`;
+        document.getElementById('header-period-label').textContent = label;
+      },
+
+      renderDashboard(m) {
+        const card = document.getElementById('dashboard-card');
+        const badge = document.getElementById('status-badge');
+        const mainAmount = document.getElementById('today-available');
+        const bar = document.getElementById('today-progress-bar');
+        const rolloverBadge = document.getElementById('rollover-badge');
+        const startOfDayLabel = document.getElementById('start-of-day-label');
+
+        // Valori numerici
+        mainAmount.textContent = Utils.formatCurrency(m.todayAvailable);
+        document.getElementById('today-formula-detail').textContent = m.isCycleExpired
+          ? `Ciclo terminato • Speso totale: ${Utils.formatCurrency(m.totalSpentInCycle)}`
+          : `Quota base: ${Utils.formatCurrency(m.baseDailyQuota)}/g • Speso oggi: ${Utils.formatCurrency(m.spentToday)}`;
+
+        // Badge Risparmio / Sforamento giorni precedenti (stile sobrio antracite/nero)
+        const isPositiveRollover = m.previousDaysBalance >= -0.004;
+        const absRollover = Math.abs(m.previousDaysBalance);
+        if (isPositiveRollover) {
+          rolloverBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-zinc-100 text-emerald-700 border border-zinc-200/80 dark:bg-zinc-950 dark:text-emerald-400 dark:border-zinc-800';
+          rolloverBadge.textContent = `Risparmio accumulato: +${Utils.formatCurrency(absRollover)}`;
+        } else {
+          rolloverBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-zinc-100 text-rose-700 border border-zinc-200/80 dark:bg-zinc-950 dark:text-rose-400 dark:border-zinc-800';
+          rolloverBadge.textContent = `Sforamento passato: -${Utils.formatCurrency(absRollover)}`;
+        }
+
+        startOfDayLabel.textContent = m.isCycleExpired
+          ? ''
+          : `(Disponibile stamattina: ${Utils.formatCurrency(m.startOfDayQuota)})`;
+
+        document.getElementById('metric-total-remaining').textContent = Utils.formatCurrency(m.totalRemaining);
+        document.getElementById('metric-days-remaining').textContent = `${m.daysRemaining} ${m.daysRemaining === 1 ? 'giorno' : 'giorni'}`;
+        document.getElementById('metric-daily-avg').textContent = `${Utils.formatCurrency(m.averageRemainingPerDay)}/g`;
+
+        const clampedPct = Math.min(100, Math.max(0, m.todayUsagePct));
+        document.getElementById('today-progress-pct').textContent = `${Math.max(0, m.todayUsagePct)}%`;
+        bar.style.width = `${clampedPct}%`;
+
+        // Aggiornamento stile Executive Carbon / Grigio Antracite
+        card.className = 'rounded-3xl p-5 shadow-md border transition-colors duration-300 bg-white dark:bg-zinc-900';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold border';
+        mainAmount.className = 'text-4xl sm:text-5xl font-extrabold tracking-tight';
+        bar.className = 'h-full rounded-full transition-all duration-300';
+
+        if (m.status === 'green') {
+          card.classList.add('border-zinc-200', 'dark:border-zinc-800');
+          badge.classList.add('bg-zinc-100', 'text-emerald-700', 'border-zinc-200', 'dark:bg-zinc-950', 'dark:text-emerald-400', 'dark:border-zinc-800');
+          badge.textContent = m.isCycleExpired ? 'Ciclo concluso in attivo' : 'In linea';
+          mainAmount.classList.add('text-zinc-900', 'dark:text-white');
+          bar.classList.add('bg-zinc-900', 'dark:bg-zinc-200');
+        } else if (m.status === 'amber') {
+          card.classList.add('border-amber-400/60', 'dark:border-amber-500/40');
+          badge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200', 'dark:bg-amber-950/50', 'dark:text-amber-300', 'dark:border-amber-800/60');
+          badge.textContent = 'Quasi al limite';
+          mainAmount.classList.add('text-amber-700', 'dark:text-amber-300');
+          bar.classList.add('bg-amber-500');
+        } else {
+          card.classList.add('border-rose-400/60', 'dark:border-rose-500/40');
+          badge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200', 'dark:bg-rose-950/50', 'dark:text-rose-300', 'dark:border-rose-800/60');
+          badge.textContent = m.totalRemaining < 0 ? 'Budget ciclo sforato' : 'Quota oggi sforata';
+          mainAmount.classList.add('text-rose-600', 'dark:text-rose-400');
+          bar.classList.add('bg-rose-500');
+        }
+      },
+
+      renderExpensesList(metrics) {
+        const container = document.getElementById('view-expenses-list');
+        const filterPeriod = document.getElementById('filter-period').value;
+        const filterCat = document.getElementById('filter-category').value;
+        const todayISO = Utils.getTodayISO();
+
+        // Ordina per data decrescente e poi per inserimento più recente
+        let list = [...AppState.expenses].sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return b.id.localeCompare(a.id);
+        });
+
+        if (filterPeriod === 'TODAY') {
+          list = list.filter(item => item.date === todayISO);
+        }
+
+        if (filterCat !== 'ALL') {
+          list = list.filter(item => item.category === filterCat);
+        }
+
+        document.getElementById('count-expenses').textContent = AppState.expenses.length;
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-8 px-4 text-slate-400 dark:text-slate-500">
+              <p class="text-sm font-medium">Nessuna spesa trovata</p>
+              <p class="text-xs mt-1">Usa il modulo qui sopra per registrare una spesa o modifica i filtri.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const catIcons = {
+          'Spesa': '🛒',
+          'Carburante': '⛽',
+          'Amazon': '📦',
+          'Altro': '🧾'
+        };
+
+        const { startDate, endDate } = AppState.config;
+
+        container.innerHTML = list.map(exp => {
+          const icon = catIcons[exp.category] || '💶';
+          const isOutsideCycle = exp.date < startDate || exp.date > endDate;
+          const dateLabel = exp.date === todayISO ? 'Oggi' : Utils.formatDateIT(exp.date);
+
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-center text-lg shrink-0">
+                  ${icon}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-sm font-bold truncate">${this.escapeHTML(exp.note || exp.category)}</p>
+                    ${isOutsideCycle ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Fuori ciclo</span>' : ''}
+                  </div>
+                  <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                    ${dateLabel} • ${this.escapeHTML(exp.category)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 mr-1">
+                  -${Utils.formatCurrency(exp.amount)}
+                </span>
+                <button type="button" data-action="edit" data-id="${exp.id}" aria-label="Modifica spesa"
+                  class="p-2 rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition">
+                  ✎
+                </button>
+                <button type="button" data-action="delete" data-id="${exp.id}" aria-label="Elimina spesa"
+                  class="p-2 rounded-xl text-zinc-500 hover:text-rose-500 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition">
+                  🗑
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      renderDailySummary(metrics) {
+        const container = document.getElementById('view-daily-summary');
+        const { startDate, endDate } = AppState.config;
+        const { baseDailyQuota } = metrics;
+        const todayISO = Utils.getTodayISO();
+
+        // Raggruppa spese del ciclo per data
+        const byDate = {};
+        metrics.cycleExpenses.forEach(exp => {
+          byDate[exp.date] = (byDate[exp.date] || 0) + Number(exp.amount);
+        });
+
+        // Genera l'elenco dei giorni dal startDate fino a min(todayISO, endDate) più eventuali giorni con spese
+        const datesSet = new Set(Object.keys(byDate));
+        let cursor = startDate;
+        const maxDate = todayISO < endDate ? todayISO : endDate;
+        while (cursor <= maxDate) {
+          datesSet.add(cursor);
+          cursor = Utils.addDaysISO(cursor, 1);
+        }
+
+        const sortedDates = Array.from(datesSet).sort((a, b) => b.localeCompare(a));
+
+        if (sortedDates.length === 0) {
+          container.innerHTML = `<p class="text-center py-6 text-xs text-slate-400">Nessun giorno attivo nel ciclo selezionato.</p>`;
+          return;
+        }
+
+        // Ricostruzione cronologica giorno per giorno con riporto cumulativo
+        const chronological = [...sortedDates].reverse();
+        let runningBalance = 0;
+        const dailyStats = {};
+
+        chronological.forEach(d => {
+          const availableAtStart = baseDailyQuota + runningBalance;
+          const spentOnDay = byDate[d] || 0;
+          const dayDelta = baseDailyQuota - spentOnDay;
+          runningBalance += dayDelta;
+
+          dailyStats[d] = {
+            availableAtStart,
+            spentOnDay,
+            dayDelta,
+            runningBalance
+          };
+        });
+
+        container.innerHTML = sortedDates.map(d => {
+          const stat = dailyStats[d];
+          const isDayOver = stat.dayDelta < 0;
+          const label = d === todayISO ? `Oggi (${Utils.formatDateIT(d)})` : Utils.formatDateIT(d);
+
+          return `
+            <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold">${label}</p>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Disp. inizio giorno: ${Utils.formatCurrency(stat.availableAtStart)} • Speso: ${Utils.formatCurrency(stat.spentOnDay)}
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl border ${
+                  isDayOver
+                    ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60'
+                    : 'bg-zinc-100 text-emerald-700 border-zinc-200 dark:bg-zinc-900 dark:text-emerald-400 dark:border-zinc-700'
+                }">
+                  ${stat.dayDelta >= 0 ? '+' : ''}${Utils.formatCurrency(stat.dayDelta)}
+                </span>
+                <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">
+                  Saldo cum.: ${stat.runningBalance >= 0 ? '+' : ''}${Utils.formatCurrency(stat.runningBalance)}
+                </p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      selectCategoryChip(category) {
+        AppState.selectedCategory = category;
+        document.querySelectorAll('.cat-chip').forEach(btn => {
+          if (btn.dataset.cat === category) {
+            btn.className = 'cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 border border-zinc-900 dark:border-zinc-100 transition';
+          } else {
+            btn.className = 'cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition';
+          }
+        });
+      },
+
+      resetExpenseForm() {
+        document.getElementById('expense-id').value = '';
+        document.getElementById('expense-amount').value = '';
+        document.getElementById('expense-note').value = '';
+        document.getElementById('expense-date').value = Utils.getTodayISO();
+        document.getElementById('expense-form-title').textContent = 'Nuova Spesa';
+        document.getElementById('btn-submit-label').textContent = 'Aggiungi Spesa';
+        document.getElementById('btn-cancel-edit').classList.add('hidden');
+        this.selectCategoryChip('Spesa');
+      },
+
+      startEditExpense(id) {
+        const exp = AppState.expenses.find(e => e.id === id);
+        if (!exp) return;
+
+        document.getElementById('expense-id').value = exp.id;
+        document.getElementById('expense-amount').value = exp.amount;
+        document.getElementById('expense-date').value = exp.date;
+        document.getElementById('expense-note').value = exp.note || '';
+        this.selectCategoryChip(exp.category || 'Altro');
+
+        document.getElementById('expense-form-title').textContent = 'Modifica Spesa';
+        document.getElementById('btn-submit-label').textContent = 'Salva Modifiche';
+        document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+        // Scorri dolcemente verso il form
+        document.getElementById('expense-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      },
+
+      openConfigModal() {
+        const { initialBudget, startDate, endDate } = AppState.config;
+        document.getElementById('cfg-initial-budget').value = initialBudget;
+        document.getElementById('cfg-start-date').value = startDate;
+        document.getElementById('cfg-end-date').value = endDate;
+        document.getElementById('cfg-reset-expenses').checked = false;
+        this.updateConfigPreview();
+        document.getElementById('config-modal').classList.remove('hidden');
+      },
+
+      closeConfigModal() {
+        document.getElementById('config-modal').classList.add('hidden');
+      },
+
+      updateConfigPreview() {
+        const budget = parseFloat(document.getElementById('cfg-initial-budget').value) || 0;
+        const start = document.getElementById('cfg-start-date').value;
+        const end = document.getElementById('cfg-end-date').value;
+
+        if (!start || !end || end < start) {
+          document.getElementById('cfg-preview-days').textContent = 'Date non valide';
+          document.getElementById('cfg-preview-daily').textContent = '€ 0,00';
+          return;
+        }
+
+        const days = Utils.daysBetweenInclusive(start, end);
+        const daily = budget / days;
+        document.getElementById('cfg-preview-days').textContent = `${days} ${days === 1 ? 'giorno' : 'giorni'}`;
+        document.getElementById('cfg-preview-daily').textContent = `${Utils.formatCurrency(daily)}/giorno`;
+      },
+
+      escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      },
+
+      /**
+       * =======================================================================
+       * 5. GESTIONE EVENTI
+       * =======================================================================
+       */
+      bindEvents() {
+        // Cambio Tema
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          const next = AppState.theme === 'dark' ? 'light' : 'dark';
+          this.applyTheme(next);
+          StorageAdapter.saveState(AppState);
+        });
+
+        // Chiudi Toast
+        document.getElementById('toast-close').addEventListener('click', () => {
+          document.getElementById('toast-container').classList.add('hidden');
+        });
+
+        // Modale Conferma
+        document.getElementById('confirm-cancel').addEventListener('click', () => this.closeConfirm());
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+          if (typeof this.confirmCallback === 'function') {
+            this.confirmCallback();
+          }
+          this.closeConfirm();
+        });
+
+        // Apertura / Chiusura Configurazione Ciclo
+        document.getElementById('btn-open-config').addEventListener('click', () => this.openConfigModal());
+        document.getElementById('btn-close-config').addEventListener('click', () => this.closeConfigModal());
+
+        // Apertura / Chiusura Sincronizzazione Cloud
+        document.getElementById('btn-open-cloud').addEventListener('click', () => this.openCloudModal());
+        document.getElementById('btn-close-cloud').addEventListener('click', () => this.closeCloudModal());
+
+        document.getElementById('btn-disconnect-cloud').addEventListener('click', async () => {
+          await StorageAdapter.disconnectCloud();
+          this.closeCloudModal();
+          this.showToast('Sincronizzazione Cloud scollegata.');
+        });
+
+        document.getElementById('cloud-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const rawCfg = document.getElementById('fb-config-input').value;
+          const syncCode = document.getElementById('fb-sync-code').value.trim();
+
+          if (!rawCfg || !syncCode) {
+            this.showToast('Inserisci sia la configurazione Firebase che un codice personale.');
+            return;
+          }
+
+          try {
+            const firebaseConfig = StorageAdapter.parseFirebaseSnippet(rawCfg);
+            StorageAdapter.saveCloudConfig({ firebaseConfig, syncCode });
+            const ok = await StorageAdapter.connectCloud(firebaseConfig, syncCode, true);
+            if (ok) {
+              this.closeCloudModal();
+              this.showToast('Connesso al Cloud! I dati ora si sincronizzano in tempo reale.');
+            }
+          } catch (err) {
+            this.showToast('Formato configurazione Firebase non valido.');
+          }
+        });
+
+        // Anteprima dinamica nel modale configurazione
+        ['cfg-initial-budget', 'cfg-start-date', 'cfg-end-date'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => this.updateConfigPreview());
+        });
+
+        // Preset Date nel modale configurazione
+        const highlightPreset = (activeId) => {
+          document.querySelectorAll('.preset-btn').forEach(btn => {
+            if (btn.id === activeId) {
+              btn.className = 'preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 transition';
+            } else {
+              btn.className = 'preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition';
+            }
+          });
+        };
+
+        document.getElementById('preset-end-month').addEventListener('click', () => {
+          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
+          document.getElementById('cfg-end-date').value = Utils.getEndOfMonthISO(start);
+          highlightPreset('preset-end-month');
+          this.updateConfigPreview();
+        });
+
+        document.getElementById('preset-next-month').addEventListener('click', () => {
+          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
+          document.getElementById('cfg-end-date').value = Utils.addOneMonthCycleISO(start);
+          highlightPreset('preset-next-month');
+          this.updateConfigPreview();
+        });
+
+        document.getElementById('preset-30-days').addEventListener('click', () => {
+          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
+          document.getElementById('cfg-end-date').value = Utils.addDaysISO(start, 29);
+          highlightPreset('preset-30-days');
+          this.updateConfigPreview();
+        });
+
+        document.getElementById('preset-next-month').addEventListener('click', () => {
+          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
+          document.getElementById('cfg-end-date').value = Utils.addOneMonthCycleISO(start);
+          this.updateConfigPreview();
+        });
+
+        document.getElementById('preset-30-days').addEventListener('click', () => {
+          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
+          document.getElementById('cfg-end-date').value = Utils.addDaysISO(start, 29);
+          this.updateConfigPreview();
+        });
+
+        // Salvataggio Configurazione Ciclo
+        document.getElementById('config-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const initialBudget = parseFloat(document.getElementById('cfg-initial-budget').value);
+          const startDate = document.getElementById('cfg-start-date').value;
+          const endDate = document.getElementById('cfg-end-date').value;
+          const resetExpenses = document.getElementById('cfg-reset-expenses').checked;
+
+          if (isNaN(initialBudget) || initialBudget <= 0) {
+            this.showToast('Inserisci un importo iniziale valido maggiore di zero.');
+            return;
+          }
+          if (!startDate || !endDate || endDate < startDate) {
+            this.showToast('La data di fine ciclo deve essere uguale o successiva alla data di inizio.');
+            return;
+          }
+
+          AppState.config = { initialBudget, startDate, endDate };
+          if (resetExpenses) {
+            AppState.expenses = [];
+          }
+
+          StorageAdapter.saveState(AppState);
+          this.closeConfigModal();
+          this.renderAll();
+          this.showToast('Ciclo di budget aggiornato!');
+        });
+
+        // Selezione Categoria Rapida
+        document.getElementById('category-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('.cat-chip');
+          if (!btn) return;
+          this.selectCategoryChip(btn.dataset.cat);
+        });
+
+        // Annulla Modifica Spesa
+        document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+          this.resetExpenseForm();
+        });
+
+        // Invio Form Nuova Spesa / Modifica Spesa
+        document.getElementById('expense-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('expense-id').value;
+          const rawAmount = document.getElementById('expense-amount').value.replace(',', '.');
+          const amount = parseFloat(rawAmount);
+          const date = document.getElementById('expense-date').value || Utils.getTodayISO();
+          const note = document.getElementById('expense-note').value.trim();
+          const category = AppState.selectedCategory || 'Altro';
+
+          if (isNaN(amount) || amount <= 0) {
+            this.showToast('Inserisci un importo valido in Euro.');
+            document.getElementById('expense-amount').focus();
+            return;
+          }
+
+          if (id) {
+            // Aggiorna spesa esistente
+            const idx = AppState.expenses.findIndex(item => item.id === id);
+            if (idx !== -1) {
+              AppState.expenses[idx] = { id, amount, date, category, note };
+              this.showToast('Spesa aggiornata.');
+            }
+          } else {
+            // Nuova spesa
+            AppState.expenses.push({
+              id: Utils.generateId(),
+              amount,
+              date,
+              category,
+              note
+            });
+            this.showToast(`Spesa di ${Utils.formatCurrency(amount)} aggiunta!`);
+          }
+
+          StorageAdapter.saveState(AppState);
+          this.resetExpenseForm();
+          this.renderAll();
+        });
+
+        // Azioni Modifica / Elimina nella lista spese (Event Delegation)
+        document.getElementById('view-expenses-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const { action, id } = btn.dataset;
+
+          if (action === 'edit') {
+            this.startEditExpense(id);
+          } else if (action === 'delete') {
+            this.openConfirm(
+              'Elimina spesa',
+              'Vuoi davvero eliminare questa voce? La disponibilità giornaliera verrà ricalcolata subito.',
+              () => {
+                AppState.expenses = AppState.expenses.filter(item => item.id !== id);
+                StorageAdapter.saveState(AppState);
+                this.renderAll();
+                this.showToast('Spesa eliminata.');
+              }
+            );
+          }
+        });
+
+        // Switch Tab Movimenti / Riepilogo Giorni
+        document.getElementById('tab-expenses').addEventListener('click', () => {
+          AppState.activeTab = 'expenses';
+          document.getElementById('tab-expenses').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition';
+          document.getElementById('tab-daily-summary').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 transition';
+          document.getElementById('view-expenses-list').classList.remove('hidden');
+          document.getElementById('filter-bar').classList.remove('hidden');
+          document.getElementById('view-daily-summary').classList.add('hidden');
+        });
+
+        document.getElementById('tab-daily-summary').addEventListener('click', () => {
+          AppState.activeTab = 'daily';
+          document.getElementById('tab-daily-summary').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition';
+          document.getElementById('tab-expenses').className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 transition';
+          document.getElementById('view-daily-summary').classList.remove('hidden');
+          document.getElementById('view-expenses-list').classList.add('hidden');
+          document.getElementById('filter-bar').classList.add('hidden');
+        });
+
+        // Filtro Periodo e Categoria
+        document.getElementById('filter-period').addEventListener('change', () => {
+          this.renderExpensesList(BudgetEngine.calculateMetrics());
+        });
+
+        document.getElementById('filter-category').addEventListener('change', () => {
+          this.renderExpensesList(BudgetEngine.calculateMetrics());
+        });
+
+        // Salva App + Dati in un unico file HTML portabile
+        document.getElementById('btn-export-self-html').addEventListener('click', () => {
+          StorageAdapter.exportSelfContainedHTML(AppState);
+          this.showToast('File HTML auto-contenuto scaricato! Puoi copiarlo su qualsiasi dispositivo.');
+        });
+
+        // Esporta JSON
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const dataStr = JSON.stringify(AppState, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `budget-giornaliero-backup-${Utils.getTodayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          this.showToast('Backup JSON scaricato.');
+        });
+
+        // Importa JSON
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            try {
+              const parsed = JSON.parse(event.target.result);
+              if (!parsed.config || !Array.isArray(parsed.expenses)) {
+                throw new Error('Formato file non valido');
+              }
+              AppState.config = parsed.config;
+              AppState.expenses = parsed.expenses;
+              StorageAdapter.saveState(AppState);
+              this.renderAll();
+              this.showToast('Dati importati con successo!');
+            } catch (err) {
+              this.showToast('Errore: file JSON non valido.');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        // Esporta CSV
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          const headers = ['Data', 'Categoria', 'Importo_EUR', 'Note'];
+          const rows = AppState.expenses
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .map(exp => [
+              exp.date,
+              `"${(exp.category || '').replace(/"/g, '""')}"`,
+              exp.amount.toFixed(2).replace('.', ','),
+              `"${(exp.note || '').replace(/"/g, '""')}"`
+            ].join(';'));
+
+          const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `spese-budget-${Utils.getTodayISO()}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          this.showToast('File CSV esportato.');
+        });
+      }
+    };
+
+    // Avvio applicazione al caricamento del DOM
+    document.addEventListener('DOMContentLoaded', () => UI.init());
+  </script>
+</body>
+</html>
