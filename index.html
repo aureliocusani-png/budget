@@ -218,6 +218,9 @@
             <button type="button" data-cat="Spesa" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 border border-zinc-900 dark:border-zinc-100 transition">🛒 Spesa</button>
             <button type="button" data-cat="Carburante" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">⛽ Carburante</button>
             <button type="button" data-cat="Amazon" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">📦 Amazon</button>
+            <button type="button" data-cat="Action" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🛍️ Action</button>
+            <button type="button" data-cat="Abbonamenti" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🔄 Abbonamenti</button>
+            <button type="button" data-cat="Delivery" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🛵 Delivery</button>
             <button type="button" data-cat="Altro" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🧾 Altro</button>
           </div>
         </div>
@@ -279,23 +282,33 @@
             <option value="Spesa">🛒 Spesa</option>
             <option value="Carburante">⛽ Carburante</option>
             <option value="Amazon">📦 Amazon</option>
+            <option value="Action">🛍️ Action</option>
+            <option value="Abbonamenti">🔄 Abbonamenti</option>
+            <option value="Delivery">🛵 Delivery</option>
             <option value="Altro">🧾 Altro</option>
           </select>
         </div>
 
-        <!-- Barra Riepilogo Totale del Filtro Attivo -->
-        <div id="filter-summary-banner" class="px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/90 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p id="filter-summary-label" class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 truncate">
-              Totale movimenti visualizzati (0)
-            </p>
-            <p id="filter-summary-share" class="text-[10px] text-zinc-400 dark:text-zinc-500">
-              100% della spesa del ciclo
-            </p>
+        <!-- Barra Riepilogo Totale del Filtro Attivo + Ripartizione Categorie nel Ciclo -->
+        <div id="filter-summary-banner" class="px-3.5 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-950/90 border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="filter-summary-label" class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 truncate">
+                Totale movimenti visualizzati (0)
+              </p>
+              <p id="filter-summary-share" class="text-[10px] text-zinc-400 dark:text-zinc-500">
+                100% della spesa del ciclo
+              </p>
+            </div>
+            <span id="filter-summary-total" class="text-sm font-extrabold text-zinc-900 dark:text-white shrink-0">
+              € 0,00
+            </span>
           </div>
-          <span id="filter-summary-total" class="text-sm font-extrabold text-zinc-900 dark:text-white shrink-0">
-            € 0,00
-          </span>
+
+          <!-- Ripartizione spese per ogni categoria fino a questo momento -->
+          <div id="category-breakdown-container" class="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/80 space-y-2">
+            <!-- Popolata via JavaScript -->
+          </div>
         </div>
       </div>
 
@@ -1138,8 +1151,12 @@
           card.classList.add('border-zinc-200', 'dark:border-zinc-800');
           badge.classList.add('bg-zinc-100', 'text-emerald-700', 'border-zinc-200', 'dark:bg-zinc-950', 'dark:text-emerald-400', 'dark:border-zinc-800');
           badge.textContent = m.isCycleExpired ? 'Ciclo concluso in attivo' : 'In linea';
-          mainAmount.classList.add('text-zinc-900', 'dark:text-white');
-          bar.classList.add('bg-zinc-900', 'dark:bg-zinc-200');
+          if (m.todayAvailable > 0) {
+            mainAmount.classList.add('text-emerald-600', 'dark:text-emerald-400');
+          } else {
+            mainAmount.classList.add('text-zinc-900', 'dark:text-white');
+          }
+          bar.classList.add('bg-emerald-500', 'dark:bg-emerald-400');
         } else if (m.status === 'amber') {
           card.classList.add('border-amber-400/60', 'dark:border-amber-500/40');
           badge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200', 'dark:bg-amber-950/50', 'dark:text-amber-300', 'dark:border-amber-800/60');
@@ -1182,6 +1199,9 @@
           'Spesa': '🛒 Spesa',
           'Carburante': '⛽ Carburante',
           'Amazon': '📦 Amazon',
+          'Action': '🛍️ Action',
+          'Abbonamenti': '🔄 Abbonamenti',
+          'Delivery': '🛵 Delivery',
           'Altro': '🧾 Altro'
         };
         const periodLabel = filterPeriod === 'TODAY' ? ' • Oggi' : '';
@@ -1193,6 +1213,60 @@
         document.getElementById('filter-summary-share').textContent = cycleSpent > 0
           ? `Incidenza: ${sharePct}% su ${Utils.formatCurrency(cycleSpent)} spesi nel ciclo`
           : 'Nessuna spesa nel ciclo corrente';
+
+        // Ripartizione totale e percentuale di ogni categoria nel ciclo fino a questo momento
+        const allCategories = [
+          { key: 'Spesa', label: '🛒 Spesa' },
+          { key: 'Carburante', label: '⛽ Carburante' },
+          { key: 'Amazon', label: '📦 Amazon' },
+          { key: 'Action', label: '🛍️ Action' },
+          { key: 'Abbonamenti', label: '🔄 Abbonamenti' },
+          { key: 'Delivery', label: '🛵 Delivery' },
+          { key: 'Altro', label: '🧾 Altro' }
+        ];
+
+        const totalsByCat = {};
+        metrics.cycleExpenses.forEach(exp => {
+          const k = exp.category || 'Altro';
+          totalsByCat[k] = (totalsByCat[k] || 0) + (Number(exp.amount) || 0);
+        });
+
+        const categoryStats = allCategories
+          .map(cat => {
+            const total = totalsByCat[cat.key] || 0;
+            const pct = cycleSpent > 0 ? ((total / cycleSpent) * 100) : 0;
+            return { ...cat, total, pct };
+          })
+          .sort((a, b) => b.total - a.total);
+
+        const breakdownEl = document.getElementById('category-breakdown-container');
+        if (breakdownEl) {
+          breakdownEl.innerHTML = `
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              Riepilogo per categoria nel ciclo
+            </p>
+            <div class="space-y-1.5">
+              ${categoryStats.map(c => {
+                const isSelected = filterCat === c.key;
+                const pctFormatted = c.pct > 0 && c.pct < 1 ? '<1%' : `${Math.round(c.pct)}%`;
+                return `
+                  <div class="space-y-1 ${isSelected ? 'bg-zinc-200/60 dark:bg-zinc-900 px-2 py-1.5 rounded-xl' : ''}">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="font-medium text-zinc-700 dark:text-zinc-300">${c.label}</span>
+                      <span class="font-bold text-zinc-900 dark:text-zinc-100">
+                        ${Utils.formatCurrency(c.total)}
+                        <span class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 ml-1">(${pctFormatted})</span>
+                      </span>
+                    </div>
+                    <div class="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div class="h-full bg-zinc-700 dark:bg-zinc-400 rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.max(0, c.pct))}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
 
         document.getElementById('count-expenses').textContent = AppState.expenses.length;
 
@@ -1210,6 +1284,9 @@
           'Spesa': '🛒',
           'Carburante': '⛽',
           'Amazon': '📦',
+          'Action': '🛍️',
+          'Abbonamenti': '🔄',
+          'Delivery': '🛵',
           'Altro': '🧾'
         };
 
