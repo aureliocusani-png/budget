@@ -223,6 +223,7 @@
             <button type="button" data-cat="Action" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🛍️ Action</button>
             <button type="button" data-cat="Abbonamenti" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🔄 Abbonamenti</button>
             <button type="button" data-cat="Delivery" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🛵 Delivery</button>
+            <button type="button" data-cat="Bollette" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">📄 Bollette</button>
             <button type="button" data-cat="Altro" class="cat-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-transparent transition">🧾 Altro</button>
           </div>
         </div>
@@ -287,6 +288,7 @@
             <option value="Action">🛍️ Action</option>
             <option value="Abbonamenti">🔄 Abbonamenti</option>
             <option value="Delivery">🛵 Delivery</option>
+            <option value="Bollette">📄 Bollette</option>
             <option value="Altro">🧾 Altro</option>
           </select>
         </div>
@@ -1214,6 +1216,7 @@
           'Action': '🛍️ Action',
           'Abbonamenti': '🔄 Abbonamenti',
           'Delivery': '🛵 Delivery',
+          'Bollette': '📄 Bollette',
           'Altro': '🧾 Altro'
         };
         const periodLabel = filterPeriod === 'TODAY' ? ' • Oggi' : '';
@@ -1234,6 +1237,7 @@
           { key: 'Action', label: '🛍️ Action' },
           { key: 'Abbonamenti', label: '🔄 Abbonamenti' },
           { key: 'Delivery', label: '🛵 Delivery' },
+          { key: 'Bollette', label: '📄 Bollette' },
           { key: 'Altro', label: '🧾 Altro' }
         ];
 
@@ -1299,6 +1303,7 @@
           'Action': '🛍️',
           'Abbonamenti': '🔄',
           'Delivery': '🛵',
+          'Bollette': '📄',
           'Altro': '🧾'
         };
 
