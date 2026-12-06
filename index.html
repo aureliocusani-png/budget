@@ -421,6 +421,10 @@
             class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
             30 Giorni
           </button>
+          <button id="preset-31-days" type="button"
+            class="preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+            31 Giorni
+          </button>
         </div>
 
         <!-- Anteprima Quota Giornaliera -->
@@ -1662,6 +1666,13 @@
           const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
           document.getElementById('cfg-end-date').value = Utils.addDaysISO(start, 29);
           highlightPreset('preset-30-days');
+          this.updateConfigPreview();
+        });
+
+        document.getElementById('preset-31-days').addEventListener('click', () => {
+          const start = document.getElementById('cfg-start-date').value || Utils.getTodayISO();
+          document.getElementById('cfg-end-date').value = Utils.addDaysISO(start, 30);
+          highlightPreset('preset-31-days');
           this.updateConfigPreview();
         });
 
